@@ -1,10 +1,10 @@
 /*
- * madhwai.site/v/MDV-XXXXXX: the link inside a MadhWai vendor's QR sticker.
+ * madhwai.site/v/MW-108: the link inside a MadhWai vendor's QR sticker.
  *
  * - App installed: the "Open" button (and one automatic try on Android) opens
- *   madhwai://v/MDV-XXXXXX in the app, which adds the vendor to favourites and
+ *   madhwai://v/MW-108 in the app, which adds the vendor to favourites and
  *   shows its menu.
- * - No app: Google Play opens with referrer "cart=MDV-XXXXXX". After install the
+ * - No app: Google Play opens with referrer "cart=MW-108". After install the
  *   app reads it (Play Install Referrer) and adds this vendor after sign-up.
  *
  * Phones that have the app and verified madhwai.site (/.well-known/assetlinks.json)
@@ -59,8 +59,8 @@
   else titles.current = 'en';
 
   var PACKAGE = 'com.madhwai.app';
-  // MDV- + 6 characters (Crockford base32, the last one is a check character).
-  var match = /^\/v\/(?:%23|#)?MDV[-_ ]?([0-9A-HJKMNP-TV-Z]{6})\/?$/i.exec(window.location.pathname);
+  // MW- + a running number (MW-108, MW-109, ...).
+  var match = /^\/v\/(?:%23|#)?MW[-_ ]?0*([1-9][0-9]{0,8})\/?$/i.exec(window.location.pathname);
 
   var vendor = document.getElementById('vendor');
   var missing = document.getElementById('missing');
@@ -70,7 +70,7 @@
     return;
   }
 
-  var cartNumber = 'MDV-' + match[1].toUpperCase();
+  var cartNumber = 'MW-' + match[1];
   var playUrl =
     'https://play.google.com/store/apps/details?id=' + PACKAGE +
     '&referrer=' + encodeURIComponent('cart=' + cartNumber);
