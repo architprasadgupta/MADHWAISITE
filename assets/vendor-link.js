@@ -13,6 +13,51 @@
 (function () {
   'use strict';
 
+  // English / हिंदी toggle. English is the default; the choice is remembered.
+  // Hindi text lives in each element's data-hi attribute (static, written in
+  // 404.html); the English original is kept in data-en on first switch.
+  var LANG_KEY = 'madhwai-lang';
+  var titles = { en: 'MadhWai', hi: 'मधवाई' };
+
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    var nodes = document.querySelectorAll('[data-hi]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.getAttribute('data-en') === null) el.setAttribute('data-en', el.innerHTML);
+      el.innerHTML = el.getAttribute(lang === 'hi' ? 'data-hi' : 'data-en');
+    }
+    var badge = document.getElementById('play-badge');
+    if (badge) {
+      if (badge.getAttribute('data-src-en') === null) {
+        badge.setAttribute('data-src-en', badge.getAttribute('src'));
+        badge.setAttribute('data-alt-en', badge.getAttribute('alt'));
+      }
+      badge.src = badge.getAttribute(lang === 'hi' ? 'data-src-hi' : 'data-src-en');
+      badge.alt = badge.getAttribute(lang === 'hi' ? 'data-alt-hi' : 'data-alt-en');
+      badge.removeAttribute('width');
+      badge.removeAttribute('height');
+    }
+    var buttons = document.querySelectorAll('[data-set-lang]');
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].setAttribute('aria-pressed', String(buttons[j].getAttribute('data-set-lang') === lang));
+    }
+    titles.current = lang;
+    try { window.localStorage.setItem(LANG_KEY, lang); } catch (e) { /* private mode */ }
+  }
+
+  var toggles = document.querySelectorAll('[data-set-lang]');
+  for (var t = 0; t < toggles.length; t++) {
+    toggles[t].addEventListener('click', function () {
+      setLang(this.getAttribute('data-set-lang'));
+      if (titles.cart) document.title = titles[titles.current] + ' · #' + titles.cart;
+    });
+  }
+  var saved = null;
+  try { saved = window.localStorage.getItem(LANG_KEY); } catch (e) { saved = null; }
+  if (saved === 'hi') setLang('hi');
+  else titles.current = 'en';
+
   var PACKAGE = 'com.madhwai.app';
   // MDV- + 6 characters (Crockford base32, the last one is a check character).
   var match = /^\/v\/(?:%23|#)?MDV[-_ ]?([0-9A-HJKMNP-TV-Z]{6})\/?$/i.exec(window.location.pathname);
@@ -36,7 +81,8 @@
       ';S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end'
     : playUrl;
 
-  document.title = 'MadhWai vendor #' + cartNumber;
+  titles.cart = cartNumber;
+  document.title = titles[titles.current] + ' · #' + cartNumber;
   document.getElementById('cart-number').textContent = '#' + cartNumber;
   document.getElementById('open-app').href = openUrl;
   document.getElementById('get-app').href = playUrl;
